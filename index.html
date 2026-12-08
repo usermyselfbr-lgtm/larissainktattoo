@@ -738,6 +738,18 @@ p,li{text-wrap:pretty}
   @keyframes popIn{from{opacity:0;transform:translateY(60px)}}
 }
 @media (prefers-reduced-motion:reduce){.pop__box,.pop__veil,.pop__step.is-on{animation:none}}
+/* ---------- depoimentos em vídeo ---------- */
+#depoimentos{border-bottom:1px solid var(--line)}
+.depos{display:grid;grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;gap:40px}
+.depo{margin:0}
+.depo video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:var(--ink)}
+.depo figcaption{padding-top:20px;border-top:1px solid var(--line);margin-top:20px}
+.depo blockquote{margin:0 0 10px;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.35rem;line-height:1.3}
+.depo cite{font-style:normal;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#5E5A56}
+@media (max-width:640px){
+  .depos{display:flex;justify-content:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gutter) * -1);padding:0 var(--gutter) 8px;scroll-padding-inline:var(--gutter)}
+  .depo{flex:0 0 82%;scroll-snap-align:start}
+}
 </style>
 
 <!-- Meta Pixel Code -->
@@ -916,6 +928,34 @@ src="https://www.facebook.com/tr?id=1471645895034058&ev=PageView&noscript=1"
     <div class="gallery-foot rv">
       <p>Mais projetos e bastidores no Instagram.</p>
       <a class="link-arrow" href="https://www.instagram.com/lariink.tattoo/" target="_blank" rel="noopener" data-track="instagram">@lariink.tattoo <svg width="16" height="16"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEPOIMENTOS ================= -->
+<section class="section" id="depoimentos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow rv">Depoimentos</span>
+        <h2 class="h2 rv rv-d1">Quem já <em>leva na pele.</em></h2>
+      </div>
+      <p class="lead rv rv-d2">Clientes contam, com as próprias palavras, como foi criar o projeto com a Larissa.</p>
+    </div>
+
+    <div class="depos">
+      <figure class="depo rv">
+        <video controls playsinline preload="none" poster="video/depoimento-02.jpg" aria-label="Depoimento em vídeo de Ricardo, historiador">
+          <source src="video/depoimento-02.mp4" type="video/mp4">
+        </video>
+        <figcaption><blockquote>“Além de todo o cuidado com a arte, tem todo um cuidado de saber se nós estamos bem.”</blockquote><cite>Ricardo · Historiador</cite></figcaption>
+      </figure>
+      <figure class="depo rv rv-d1">
+        <video controls playsinline preload="none" poster="video/depoimento-01.jpg" aria-label="Depoimento em vídeo de um cliente sobre o projeto no antebraço">
+          <source src="video/depoimento-01.mp4" type="video/mp4">
+        </video>
+        <figcaption><blockquote>“Ela não apenas criou um projeto, ela buscou a minha vida pessoal.”</blockquote><cite>Cliente · Projeto no antebraço</cite></figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -1422,6 +1462,15 @@ const CONFIG = {
   addEventListener("scroll", () => {
     if (scrollY + innerHeight > document.documentElement.scrollHeight - 8) novos.forEach(el => { if (el.offsetParent) el.classList.add("in"); });
   }, { passive: true });
+})();
+</script>
+<script id="depoimentos-js">
+/* um vídeo por vez; pausa ao sair da tela */
+(() => {
+  const videos = [...document.querySelectorAll("#depoimentos video")];
+  videos.forEach(v => v.addEventListener("play", () => videos.forEach(o => { if (o !== v) o.pause(); })));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !document.fullscreenElement) e.target.pause(); }), { threshold: .2 });
+  videos.forEach(v => io.observe(v));
 })();
 </script>
 <script id="funil-config">
