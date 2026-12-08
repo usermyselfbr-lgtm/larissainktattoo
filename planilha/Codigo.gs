@@ -64,7 +64,7 @@ function gravarLead_(d) {
   const linha = sh.getLastRow();
   const num = String(d.whatsapp || "").replace(/\D/g, "");
   if (num) sh.getRange(linha, COL_LEADS.indexOf("whatsapp") + 1)
-    .setFormula('=HYPERLINK("https://wa.me/55' + num.replace(/^55/, "") + '";"' + d.whatsapp + '")');
+    .setFormula('=HYPERLINK("https://wa.me/55' + (num.length > 11 ? num.replace(/^55/, "") : num) + '";"' + String(d.whatsapp).replace(/[^0-9()+ -]/g, "") + '")');
   const cor = { Quente: "#F4C7C3", Morno: "#FCE8B2", Frio: "#C9DAF8" }[d.perfil];
   if (cor) sh.getRange(linha, COL_LEADS.indexOf("perfil") + 1).setBackground(cor);
   ficha_(d);
@@ -81,7 +81,7 @@ function ficha_(d) {
     ["ORIGEM", ""], ["Fonte (utm_source)", d.utm_source || "direto"], ["Meio (utm_medium)", d.utm_medium], ["Campanha", d.utm_campaign],
     ["Anúncio (utm_content)", d.utm_content], ["Termo (utm_term)", d.utm_term], ["Primeira origem", d.primeira_origem],
     ["Página", d.pagina], ["Veio de", d.referrer], ["Dispositivo", d.dispositivo], ["Visitas antes do lead", d.visitas_antes]
-  ].map(r => [r[0], r[1] == null ? "" : r[1]]);
+  ].map(r => [r[0], r[1] == null ? "" : seguro_(r[1])]);
   // ficha mais nova em cima
   sh.insertRowsBefore(1, blocos.length + 1);
   const r = sh.getRange(1, 1, blocos.length, 2).setValues(blocos)
@@ -101,7 +101,7 @@ function ficha_(d) {
 function gravar_(nome, colunas, d) {
   const sh = aba_(nome, colunas);
   let cab = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
-  const extras = Object.keys(d).filter(k => k !== "tipo" && cab.indexOf(k) === -1 && typeof d[k] !== "object");
+  const extras = Object.keys(d).filter(k => k !== "tipo" && /^[a-z0-9_]{1,40}$/i.test(k) && cab.indexOf(k) === -1 && typeof d[k] !== "object");
   if (extras.length) {
     sh.getRange(1, cab.length + 1, 1, extras.length).setValues([extras]).setFontWeight("bold").setBackground("#3B2F2A").setFontColor("#FFFFFF");
     cab = cab.concat(extras);
@@ -110,9 +110,14 @@ function gravar_(nome, colunas, d) {
     const v = d[k];
     if (v == null) return "";
     if (v instanceof Date) return v;
-    const s = String(v).slice(0, 5000);
-    return /^[=+\-@]/.test(s) ? "'" + s : s; // impede fórmula injetada pelo formulário
+    return seguro_(v);
   }));
+}
+
+/* impede fórmula injetada pelo formulário */
+function seguro_(v) {
+  const s = String(v).slice(0, 5000);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
 function aba_(nome, colunas) {
