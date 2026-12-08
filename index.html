@@ -762,7 +762,9 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1471645895034058');
+// sem eventos automáticos: o clique no resumo do WhatsApp levaria nome, idade e ideia para a Meta
+fbq('set', 'autoConfig', false, '2976398169373582');
+fbq('init', '2976398169373582');
 fbq('track', 'PageView');
 </script>
 <!-- End Meta Pixel Code -->
@@ -770,7 +772,7 @@ fbq('track', 'PageView');
 
 <body>
 <noscript><img height="1" width="1" style="display:none" alt=""
-src="https://www.facebook.com/tr?id=1471645895034058&ev=PageView&noscript=1"
+src="https://www.facebook.com/tr?id=2976398169373582&ev=PageView&noscript=1"
 /></noscript>
 <!-- Ícones reutilizáveis -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1205,7 +1207,7 @@ src="https://www.facebook.com/tr?id=1471645895034058&ev=PageView&noscript=1"
 const CONFIG = {
   whatsapp: "554598205848",
   whatsappMsg: "Olá, Larissa! Vim pelo seu site e quero fazer um orçamento de tatuagem.",
-  metaPixelId: "",   // o Pixel 1471645895034058 já é carregado no <head> (com PageView); deixe vazio para não duplicar
+  metaPixelId: "",   // o Pixel 2976398169373582 já é carregado no <head> (com PageView); deixe vazio para não duplicar
   pixelBotao: "Subscribe",   // evento disparado ao clicar nos botões de orçamento/aplicação (troque por "CompleteRegistration" se preferir)
   ga4Id: ""        // ex.: "G-XXXXXXXXXX"   — deixe vazio para não carregar
 };
@@ -1243,8 +1245,8 @@ const CONFIG = {
   }
   const track = (name) => {
     const isWa = name.startsWith("whatsapp");
-    if (window.fbq) {
-      if (isWa) fbq("track", "Contact", { content_name: name });
+    if (typeof fbq === "function") {
+      if (isWa) fbq("track", "Contact", { content_name: "whatsapp" });
       else if (name.startsWith("cta_")) fbq("track", CONFIG.pixelBotao || "Subscribe", { content_name: name });
       else fbq("track", "ViewContent", { content_name: name });
     }
@@ -1673,7 +1675,17 @@ window.FUNIL = {
     const row = Object.assign({ funil: F.name, lead_id: leadId, pontos: pct, perfil: perfil }, window.LJ ? {} : utm, data);
 
     if (window.LJ) LJ.send("lead", row);
-    if (window.fbq) fbq("track", "Lead", { content_name: F.name, content_category: perfil }, { eventID: leadId });
+    if (typeof fbq === "function") {
+      /* correspondência avançada: os dados pessoais vão só no init (o pixel faz o hash) */
+      let ph = String(data.whatsapp || "").replace(/\D/g, "");
+      if (ph.length === 10 || ph.length === 11) ph = "55" + ph;
+      const fn = String(data.nome || "").trim().split(/\s+/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      fbq("init", "2976398169373582", { ph: ph, fn: fn, country: "br" });
+      const params = { content_name: "aplicacao_site", perfil: perfil };
+      fbq("track", "Lead", params, { eventID: leadId + "-Lead" });
+      /* MQL: o mesmo eventID é enviado pela API de Conversões (a Meta elimina a duplicata) */
+      if (perfil === "Quente" || perfil === "Morno") fbq("track", "SubmitApplication", params, { eventID: leadId + "-SubmitApplication" });
+    }
     if (window.gtag) gtag("event", "generate_lead", { funil: F.name, perfil: perfil });
 
     const linhas = F.steps.filter(s => s.type === "choice" && data[s.id]).map(s => "• " + s.short + ": " + data[s.id]);
